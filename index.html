@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gentle Sunday — Links</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <header class="profile">
+      <div class="header-top">
+        <h1>Gentle Sunday<span class="dot">.</span></h1>
+        <button id="theme-toggle" aria-label="Ganti tema">☀️</button>
+      </div>
+      <p class="bio">Slow, thoughtful writing on mindful living, style, and quiet moments by Mega.</p>
+    </header>
+
+    <section class="rss-section">
+      <h2>Tulisan Terbaru di Blog</h2>
+      <ul id="rss-list" class="link-list">
+        <li class="loading">Memuat tulisan terbaru...</li>
+      </ul>
+    </section>
+
+    <section class="links-section">
+      <h2>Jelajahi Lebih Lanjut</h2>
+      <ul class="link-list">
+        <li>
+          <a href="https://gentlesunday.com" class="card-link">
+            <span class="link-title">🏡 Baca Blog Utama</span>
+            <span class="link-desc">gentlesunday.com</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://gentlesunday.substack.com" class="card-link">
+            <span class="link-title">✉️ Newsletter: Between Sundays</span>
+            <span class="link-desc">Surat bulanan santai di kotak masuk</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://shop.gentlesunday.com" class="card-link">
+            <span class="link-title">🛍️ Katalog Barang Favorit</span>
+            <span class="link-desc">Rekomendasi barang harian &amp; affiliate</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://garden.gentlesunday.com" class="card-link">
+            <span class="link-title">🌱 Digital Garden</span>
+            <span class="link-desc">Catatan bergerak &amp; tracker</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://gentlesunday.com/contact" class="card-link">
+            <span class="link-title">💌 Kirim Email / Buku Tamu</span>
+            <span class="link-desc">Sapa langsung tanpa algoritma</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>© Gentle Sunday · Bandung &amp; Cimahi</p>
+    </footer>
+  </main>
+
+  <script>
+    // 1. Pengatur Tema Terang / Gelap (sinkron sama gaya Bearming)
+    const toggleBtn = document.getElementById('theme-toggle');
+    const root = document.documentElement;
+    const savedTheme = localStorage.getItem('gs-link-theme');
+    if (savedTheme) {
+      root.setAttribute('data-theme', savedTheme);
+      toggleBtn.textContent = savedTheme === 'dark' ? '🌙' : '☀️';
+    }
+    toggleBtn.addEventListener('click', () => {
+      const isDark = root.getAttribute('data-theme') === 'dark' ||
+        (!root.hasAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      const next = isDark ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('gs-link-theme', next);
+      toggleBtn.textContent = next === 'dark' ? '🌙' : '☀️';
+    });
+
+    // 2. Penarik Otomatis 3 Artikel Terbaru dari RSS Bearblog
+    const RSS_URL = 'https://gentlesunday.com/feed/?type=rss';
+    const API_URL = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(RSS_URL)}`;
+
+    fetch(API_URL)
+      .then(res => res.json())
+      .then(data => {
+        const list = document.getElementById('rss-list');
+        if (data.status === 'ok' && data.items && data.items.length > 0) {
+          list.innerHTML = data.items.slice(0, 3).map(item => {
+            const date = new Date(item.pubDate).toLocaleDateString('id-ID', {
+              day: 'numeric', month: 'short', year: 'numeric'
+            });
+            return `
+              <li>
+                <a href="${item.link}" class="card-link featured">
+                  <span class="link-title">${item.title}</span>
+                  <span class="link-desc">${date}</span>
+                </a>
+              </li>
+            `;
+          }).join('');
+        } else {
+          list.innerHTML = '<li><a href="https://gentlesunday.com/archive" class="card-link"><span class="link-title">Lihat Semua Arsip Tulisan →</span></a></li>';
+        }
+      })
+      .catch(() => {
+        document.getElementById('rss-list').innerHTML =
+          '<li><a href="https://gentlesunday.com/archive" class="card-link"><span class="link-title">Lihat Semua Arsip Tulisan →</span></a></li>';
+      });
+  </script>
+</body>
+</html>
